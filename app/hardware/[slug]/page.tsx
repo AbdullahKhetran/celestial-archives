@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Citations from "@/app/components/citations";
 import { formatCoordinate, formatDay } from "@/app/lib/archive/geo";
 import { loadHardware } from "@/app/lib/archive/load";
+import { missionMapHref } from "@/constants/bodies";
 
 type HardwarePageProps = {
   params: Promise<{ slug: string }>;
@@ -21,15 +22,7 @@ async function HardwareRecord({ params }: HardwarePageProps) {
         <p className="eyebrow">
           <Link href={hardware.body.id === "moon" ? "/" : `/?body=${hardware.body.id}`}>{hardware.body.name}</Link>
           {" · "}
-          <Link
-            href={
-              hardware.body.id === "moon"
-                ? `/?mission=${hardware.mission.id}`
-                : `/?body=${hardware.body.id}&mission=${hardware.mission.id}`
-            }
-          >
-            {hardware.mission.name}
-          </Link>
+          <Link href={missionMapHref(hardware.body.id, hardware.mission.id)}>{hardware.mission.name}</Link>
         </p>
         <h2 className="m-0 text-2xl font-medium tracking-tight">{hardware.name}</h2>
       </div>

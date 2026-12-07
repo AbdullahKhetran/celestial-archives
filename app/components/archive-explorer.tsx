@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { DEFAULT_BODY_ID } from "@/constants/bodies";
 import { eventTypeLabels } from "@/constants/labels";
 import {
   BASEMAPS,
@@ -27,6 +28,7 @@ type Cluster = {
 type ArchiveExplorerProps = {
   archive: ArchiveSnapshot;
   initialType?: string;
+  initialMission?: string;
 };
 
 type PinPosition = Pick<CSSProperties, "left" | "top">;
@@ -229,6 +231,45 @@ function latitudeLabel(value: number): string {
   return `${Math.abs(value)}° ${value > 0 ? "N" : "S"}`;
 }
 
+/**
+ * Centers the map on these pins.
+ * A single site stays at a regional zoom so the landing area stays readable.
+ */
+function framePins(items: HardwareListItem[]): MapView {
+  const pins = items.flatMap((item) => (item.pin ? [item.pin] : []));
+  if (pins.length === 0) return { zoom: MIN_ZOOM, x: 0.5, y: 0.5 };
+
+  const origin = pins[0].longitudeDeg;
+  const longs = pins.map((pin) => {
+    let delta = pin.longitudeDeg - origin;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    return origin + delta;
+  });
+  const lats = pins.map((pin) => pin.latitudeDeg);
+  const midLon = ((Math.min(...longs) + Math.max(...longs)) / 2 + 540) % 360 - 180;
+  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
+  const span = Math.max((Math.max(...longs) - Math.min(...longs)) / 360, (Math.max(...lats) - Math.min(...lats)) / 180);
+  const zoom = Math.min(8, Math.max(MIN_ZOOM, 0.5 / Math.max(span, 0.06)));
+  return clampView({
+    zoom,
+    x: (midLon + 180) / 360,
+    y: (90 - midLat) / 180,
+  });
+}
+
+/** Map view for a mission link. An unknown id, or a mission with no pins, shows the whole world. */
+function frameMission(archive: ArchiveSnapshot, missionId: string | undefined): MapView {
+  const whole = { zoom: MIN_ZOOM, x: 0.5, y: 0.5 };
+  if (!missionId || !archive.missions.some((mission) => mission.id === missionId)) return whole;
+  const years = archiveYears(archive);
+  const through = yearEnd(years[years.length - 1] ?? years[0]);
+  const pins = archive.hardware.filter(
+    (item) => item.mission.id === missionId && item.pin && item.arrivedOn !== null && item.arrivedOn <= through,
+  );
+  return pins.length > 0 ? framePins(pins) : whole;
+}
+
 /** Inclusive years that contain a dated arrival. Falls back when the archive has none. */
 function archiveYears(archive: ArchiveSnapshot): number[] {
   const found: number[] = [];
@@ -363,8 +404,9 @@ function StoryProse({ text }: { text: string }) {
  * An empty type filter shows every record. Selecting one or more narrows the map.
  * Clicking a resolved pin loads its story under the year slider, and the page scrolls to it.
  */
-export default function ArchiveExplorer({ archive, initialType }: ArchiveExplorerProps) {
+export default function ArchiveExplorer({ archive, initialType, initialMission }: ArchiveExplorerProps) {
   const years = useMemo(() => archiveYears(archive), [archive]);
+  const focusedMission = archive.missions.find((mission) => mission.id === initialMission) ?? null;
   const kinds = useMemo(
     () => MARKER_KINDS.filter((kind) => archive.hardware.some((item) => markerKind(item.type.id) === kind.id)),
     [archive.hardware],
@@ -380,7 +422,7 @@ export default function ArchiveExplorer({ archive, initialType }: ArchiveExplore
   const [storyLoading, setStoryLoading] = useState(false);
   const [storyError, setStoryError] = useState<string | null>(null);
   const [storyRetry, setStoryRetry] = useState(0);
-  const [view, setView] = useState<MapView>({ zoom: MIN_ZOOM, x: 0.5, y: 0.5 });
+  const [view, setView] = useState<MapView>(() => frameMission(archive, initialMission));
   const frameRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
@@ -475,6 +517,7 @@ export default function ArchiveExplorer({ archive, initialType }: ArchiveExplore
 
   const through = yearEnd(year);
   const matching = archive.hardware.filter((item) => {
+    if (focusedMission && item.mission.id !== focusedMission.id) return false;
     const kind = markerKind(item.type.id);
     if (selectedKinds.length > 0 && (!kind || !selectedKinds.includes(kind))) return false;
     return true;
@@ -525,6 +568,17 @@ export default function ArchiveExplorer({ archive, initialType }: ArchiveExplore
             Map of NASA hardware on {onWorld}
           </h2>
           <BodyTabs bodyId={archive.body.id} basePath="/" />
+          {focusedMission ? (
+            <p className="m-0 flex items-center gap-2 font-ui text-sm text-ink">
+              <span>{focusedMission.name}</span>
+              <Link
+                href={archive.body.id === DEFAULT_BODY_ID ? "/" : `/?body=${archive.body.id}`}
+                className="text-sm"
+              >
+                All missions
+              </Link>
+            </p>
+          ) : null}
           <fieldset className="m-0 flex flex-wrap items-center gap-1 border-0 p-0">
             <legend className="sr-only">Hardware type. Leave every type clear to show all types.</legend>
             {kinds.map((kind) => {

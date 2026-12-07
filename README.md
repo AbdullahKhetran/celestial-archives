@@ -4,7 +4,7 @@ A map and timeline of NASA hardware left on the Moon and Mars, built for the [NA
 
 **Live:** [celestial-archives-sigma.vercel.app](https://celestial-archives-sigma.vercel.app)
 
-Coordinates, dates, and instrument lists are copied from NASA pages. When two NASA numbers disagree, both stay in the record. On the Moon the map uses the LROC-imaged claim. Missing coordinates are left blank. The map opens on the NASA LROC color mosaic. Mars uses the same archive on the ESA Mars Express colour mosaic.
+Coordinates, dates, and instrument lists are copied from the cited sources. When published numbers disagree, both are kept. The Moon uses the LROC-imaged coordinate; Mars uses the surveyed mission coordinate. Missing coordinates are left blank. The map opens on the NASA LROC color mosaic. Mars uses the same archive on the ESA Mars Express colour mosaic.
 
 ## Tech stack
 

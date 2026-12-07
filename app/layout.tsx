@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteHeader, SiteHeaderFallback } from "@/app/components/site-header";
 import "@/app/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -12,23 +13,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="app-shell gap-3 p-3 sm:gap-4 sm:p-4">
-        <header className="glass flex shrink-0 flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div>
-            <h1 className="m-0 text-3xl font-medium tracking-tight">Celestial Archives</h1>
-            <p className="m-0 mt-1 font-ui text-sm text-gold">NASA Hardware Left Behind</p>
-          </div>
-          <nav aria-label="Primary" className="flex flex-wrap items-center gap-4">
-            <Link className="nav-link" href="/">
-              Map
-            </Link>
-            <Link className="nav-link" href="/missions">
-              Missions
-            </Link>
-            <Link className="nav-link" href="/credits">
-              Credits
-            </Link>
-          </nav>
-        </header>
+        <Suspense fallback={<SiteHeaderFallback />}>
+          <SiteHeader />
+        </Suspense>
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</main>
         <footer className="glass shrink-0 rounded-2xl px-4 py-3 font-ui text-sm text-muted sm:px-6">
           <span>Moon and Mars. Coordinates are copied from the cited NASA pages.</span>

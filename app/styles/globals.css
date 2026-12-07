@@ -55,6 +55,10 @@
     @apply border-b border-transparent font-ui text-sm text-ink no-underline hover:border-gold hover:text-gold focus-visible:border-gold focus-visible:outline-none active:border-gold active:text-gold;
   }
 
+  .nav-link-current {
+    @apply border-gold font-medium text-gold;
+  }
+
   .glass,
   .surface {
     /* Tailwind emits backdrop-filter through these utilities. A handwritten backdrop-filter in this layer was dropped at build time. */

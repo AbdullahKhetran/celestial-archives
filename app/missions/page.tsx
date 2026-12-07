@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BodyTabs } from "@/app/components/body-tabs";
-import Citations from "@/app/components/citations";
-import { DEFAULT_BODY_ID } from "@/constants/bodies";
+import { CitationMarks } from "@/app/components/citations";
+import { DEFAULT_BODY_ID, missionMapHref } from "@/constants/bodies";
 import { loadBody } from "@/app/lib/archive/load";
 import type { ArchiveSnapshot } from "@/types/archive";
 
@@ -35,24 +35,25 @@ async function MissionIndex({ searchParams }: MissionsProps) {
     <section className="grid gap-4">
       <BodyTabs bodyId={archive.body.id} basePath="/missions" />
       <div className="surface grid gap-4 p-4 sm:p-5">
-      <div>
-        <p className="eyebrow">{archive.body.name}</p>
-        <h2 className="m-0 text-2xl font-medium tracking-tight">Missions that left hardware</h2>
-      </div>
-      <ul className="m-0 grid list-none gap-4 p-0">
-        {archive.missions.map((mission) => (
-          <li key={mission.id} className="grid gap-1">
-            <Link href={`/missions/${mission.id}`}>
-              <strong>{mission.name}</strong>
-            </Link>
-            <span>{mission.summary}</span>
-            <span className="quiet">
-              {mission.hardwareCount} records · {mission.pinnedCount} with a map pin
-            </span>
-            <Citations items={mission.summaryCitations} />
-          </li>
-        ))}
-      </ul>
+        <div>
+          <p className="eyebrow">{archive.body.name}</p>
+          <h2 className="m-0 text-2xl font-medium tracking-tight">Missions that left hardware</h2>
+        </div>
+        <ul className="m-0 grid list-none gap-4 p-0">
+          {archive.missions.map((mission) => (
+            <li key={mission.id} className="grid gap-1">
+              <h3 className="m-0 text-lg font-medium">
+                <Link href={missionMapHref(archive.body.id, mission.id)} className="no-underline hover:underline">
+                  {mission.name}
+                </Link>
+              </h3>
+              <p className="m-0">
+                {mission.summary}
+                <CitationMarks items={mission.summaryCitations} />
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

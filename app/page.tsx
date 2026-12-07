@@ -7,6 +7,7 @@ import type { ArchiveSnapshot } from "@/types/archive";
 type HomeSearch = {
   body?: string;
   type?: string;
+  mission?: string;
 };
 
 type HomeProps = {
@@ -39,7 +40,12 @@ async function ArchiveHome({ searchParams }: HomeProps) {
   }
 
   return (
-    <ArchiveExplorer archive={archive} initialType={params.type} />
+    <ArchiveExplorer
+      key={`${archive.body.id}-${params.mission ?? "all"}`}
+      archive={archive}
+      initialType={params.type}
+      initialMission={params.mission}
+    />
   );
 }
 
